@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Plant, One Step at a Time — Interactive Sensory-Friendly Storybook</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #FAF8F3;
+      --card-cream: #FFFDF9;
+      --sage: #6B8E78;
+      --sage-light: #E8F0EB;
+      --sage-dark: #4E6B59;
+      --rose: #C49A9E;
+      --rose-light: #F6ECEE;
+      --rose-dark: #9B6E73;
+      --charcoal: #2D3436;
+      --muted-ink: #5A6266;
+      --border-soft: #E5DFD3;
+      --highlight-bg: #F3E9D2;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--charcoal);
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Dyslexia & High-Legibility Mode */
+    body.readable-font {
+      font-family: 'Atkinson Hyperlegible', sans-serif;
+      letter-spacing: 0.03em;
+      word-spacing: 0.08em;
+    }
+
+    /* Calm Mode: disables motion/transitions for sensory comfort */
+    body.calm-mode *,
+    body.calm-mode *::before,
+    body.calm-mode *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Watercolour Paper Texture & Soft Borders */
+    .watercolor-card {
+      background: var(--card-cream);
+      border: 2px solid var(--border-soft);
+      box-shadow: 0 10px 30px -10px rgba(78, 107, 89, 0.12), 0 4px 12px -4px rgba(45, 52, 54, 0.05);
+    }
+
+    .illustration-frame {
+      background: linear-gradient(180deg, #F4F7F4 0%, #FAF6EE 100%);
+      border: 2px solid #E3DDD0;
+    }
+
+    /* Spoken Sentence Highlighting */
+    .sentence-span {
+      border-radius: 0.5rem;
+      padding: 0.12rem 0.3rem;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .sentence-active {
+      background-color: #E7F1EA;
+      box-shadow: 0 0 0 2px #B6D0BF;
+      color: #1F2D24;
+    }
+
+    /* Gentle Breathing Circle Animation */
+    @keyframes calmBreathe {
+      0%, 100% {
+        transform: scale(0.78);
+        background-color: #DCE9E0;
+        border-color: #6B8E78;
+      }
+      50% {
+        transform: scale(1.12);
+        background-color: #F2E2E4;
+        border-color: #C49A9E;
+      }
+    }
+
+    .breathing-orb {
+      animation: calmBreathe 8s ease-in-out infinite;
+    }
+
+    body.calm-mode .breathing-orb {
+      animation: none !important;
+      transform: scale(0.95);
+    }
+
+    /* Soft Page Fade */
+    @keyframes gentleFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: gentleFade 0.35s ease-out;
+    }
+
+    /* Touch-friendly focus rings */
+    button:focus-visible, [role="button"]:focus-visible {
+      outline: 3px solid var(--sage);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#DCE9E0] selection:text-[#2D3436]">
+
+  <!-- SVG Watercolor Filters (Reusable across all 12 illustrations) -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+      <filter id="wc-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="wc-wash" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="9" result="washNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="washNoise" scale="7" />
+        <feGaussianBlur stdDeviation="1.5" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Top Sensory-Friendly Toolbar — SUMUNI logo (left) + all controls (right) -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F3]/95 backdrop-blur-sm border-b border-[#E5DFD3] px-2 sm:px-4 py-2">
+    <div class="max-w-5xl mx-auto flex flex-nowrap items-center justify-between gap-2">
+      <!-- SUMUNI Brand Logo (left, larger for readability) -->
+      <button id="homeBtn" type="button" class="flex items-center shrink-0 rounded-xl hover:bg-[#E8F0EB] px-1 py-0.5 transition" title="Go to Front Cover">
+        <img id="sumuniLogo" src="sumuni_en.jpg" alt="SUMUNI logo" class="h-14 sm:h-16 w-auto rounded-md" />
+      </button>
+
+      <!-- All control buttons (right, one line) -->
+      <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto">
+        <button id="readAloudBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#6B8E78] hover:bg-[#5A7A66] text-white font-bold text-xs sm:text-sm whitespace-nowrap transition" aria-label="Read this page aloud">
+          <svg id="playIcon" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="readAloudLabel" data-i18n="readAloud">Read Aloud</span>
+        </button>
+
+        <button id="replayBtn" type="button" class="p-1.5 rounded-lg hover:bg-[#F2EFE8] text-[#2D3436] transition shrink-0" title="Replay Page Voice" aria-label="Replay page voice">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+        </button>
+
+        <button id="speedToggleBtn" type="button" class="px-2 py-1.5 rounded-lg bg-[#F6F3EC] hover:bg-[#EAE5D9] text-[#2D3436] font-semibold text-xs sm:text-sm whitespace-nowrap transition shrink-0" title="Change voice speed">
+          <span data-i18n="paceLabel">Pace</span>: <span id="speedLabel" class="font-bold text-[#4E6B59]" data-i18n="paceCalm">Calm</span>
+        </button>
+
+        <button id="sfxToggleBtn" type="button" class="p-1.5 rounded-lg hover:bg-[#F2EFE8] text-[#4E6B59] transition shrink-0" title="Toggle gentle water chime sounds" aria-label="Toggle gentle sound effects">
+          <svg id="sfxOnIcon" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+          <svg id="sfxOffIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-[#8C9396]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="2" x2="22" y2="22"/><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/>
+          </svg>
+        </button>
+
+        <button id="langToggleBtn" type="button" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#FFFDF9] hover:bg-[#F2EFE8] border border-[#E5DFD3] text-[#2D3436] font-bold text-xs sm:text-sm whitespace-nowrap transition shrink-0" title="Switch language / Tukar bahasa" aria-label="Switch language">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#6B8E78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span id="langLabel">BM</span>
+        </button>
+
+        <button id="calmBreakBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F6ECEE] hover:bg-[#EDDCDF] border border-[#DFC3C7] text-[#5E3E42] font-bold text-xs sm:text-sm whitespace-nowrap transition shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#9B6E73]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+            <line x1="9" y1="9" x2="9.01" y2="9"/>
+            <line x1="15" y1="9" x2="15.01" y2="9"/>
+          </svg>
+          <span data-i18n="calmBreak" class="hidden sm:inline">Take a Calm Break</span>
+          <span class="sm:hidden">Break</span>
+        </button>
+
+        <button id="sensoryDrawerBtn" type="button" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#FFFDF9] hover:bg-[#F2EFE8] border border-[#E5DFD3] text-[#2D3436] font-semibold text-xs sm:text-sm whitespace-nowrap transition shrink-0" aria-expanded="false" aria-controls="sensoryPanel">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#6B8E78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span class="hidden sm:inline" data-i18n="comfortSettings">Comfort Settings</span>
+          <span class="sm:hidden" data-i18n="comfortSettingsShort">Settings</span>
+        </button>
+    </div>
+
+    <!-- Collapsible Sensory Preferences & Participation Drawer -->
+    <div id="sensoryPanel" class="hidden max-w-5xl mx-auto mt-3 pt-3 border-t border-[#E5DFD3]">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#FFFDF9] p-4 rounded-2xl border border-[#E5DFD3]">
+        
+        <!-- Participation Mode Selector -->
+        <div>
+          <p class="text-sm font-bold text-[#2D3436] mb-2"><span data-i18n="howToJoin">How do you want to join today?</span> <span class="font-normal text-[#5A6266]" data-i18n="everyWayWelcome">(Every way is welcome)</span></p>
+          <div class="grid grid-cols-3 gap-2" role="group" aria-label="How do you want to join today">
+            <button type="button" data-mode="helper" class="mode-btn flex flex-col items-center justify-center p-2.5 rounded-xl border-2 border-[#6B8E78] bg-[#E8F0EB] text-[#2D3436] font-bold text-xs sm:text-sm transition">
+              <span class="text-lg mb-0.5" aria-hidden="true">🌱</span>
+              <span data-i18n="handsOnHelper">Hands-On Helper</span>
+            </button>
+            <button type="button" data-mode="watcher" class="mode-btn flex flex-col items-center justify-center p-2.5 rounded-xl border-2 border-[#E5DFD3] bg-[#FAF8F3] hover:bg-[#F2EFE8] text-[#2D3436] font-bold text-xs sm:text-sm transition">
+              <span class="text-lg mb-0.5" aria-hidden="true">👀</span>
+              <span data-i18n="quietWatcher">Quiet Watcher</span>
+            </button>
+            <button type="button" data-mode="break" class="mode-btn flex flex-col items-center justify-center p-2.5 rounded-xl border-2 border-[#E5DFD3] bg-[#FAF8F3] hover:bg-[#F2EFE8] text-[#2D3436] font-bold text-xs sm:text-sm transition">
+              <span class="text-lg mb-0.5" aria-hidden="true">☁️</span>
+              <span data-i18n="takeBreak">Take a Break</span>
+            </button>
+          </div>
+          <p id="modeAffirmation" class="mt-2 text-xs sm:text-sm text-[#4E6B59] font-semibold">
+            You chose Hands-On Helper. You can try a step or switch anytime you like.
+          </p>
+        </div>
+
+        <!-- Visual & Motion Comfort Toggles -->
+        <div class="flex flex-col justify-between gap-2">
+          <p class="text-sm font-bold text-[#2D3436]" data-i18n="readingComfort">Reading & Visual Comfort</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="textSizeBtn" type="button" class="px-3.5 py-2 rounded-xl border border-[#D6CFC2] bg-[#FAF8F3] hover:bg-[#EFECE4] text-sm font-bold text-[#2D3436] transition">
+              <span data-i18n="textSize">Text Size</span>: <span id="textSizeLabel" class="text-[#4E6B59]" data-i18n="standard">Standard</span>
+            </button>
+            <button id="fontSpacingBtn" type="button" class="px-3.5 py-2 rounded-xl border border-[#D6CFC2] bg-[#FAF8F3] hover:bg-[#EFECE4] text-sm font-bold text-[#2D3436] transition">
+              <span data-i18n="extraClearFont">Extra Clear Font</span>: <span id="fontSpacingLabel" class="text-[#5A6266]" data-i18n="off">Off</span>
+            </button>
+            <button id="calmModeBtn" type="button" class="px-3.5 py-2 rounded-xl border border-[#D6CFC2] bg-[#FAF8F3] hover:bg-[#EFECE4] text-sm font-bold text-[#2D3436] transition">
+              <span data-i18n="stillPictures">Still Pictures (Calm Mode)</span>: <span id="calmModeLabel" class="text-[#5A6266]" data-i18n="off">Off</span>
+            </button>
+          </div>
+          <p class="text-xs text-[#5A6266]" data-i18n="keyboardTip">Tip: You can also use your keyboard Left and Right arrow keys to turn pages.</p>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Storybook Stage -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-between gap-4">
+
+    <!-- Predictable Visual Progress Tracker -->
+    <nav aria-label="Storybook page steps" class="bg-[#FFFDF9] border border-[#E5DFD3] rounded-2xl px-3 py-2.5 shadow-2xs">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="stepBadge" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#4E6B59]" data-i18n="frontCover">
+          Front Cover
+        </span>
+        <span id="nextStepPreview" class="text-xs sm:text-sm text-[#5A6266] font-semibold">
+          Next: Page 1 of 10 — Meet the Plant
+        </span>
+      </div>
+      <div id="progressDots" class="grid grid-cols-12 gap-1.5 sm:gap-2" role="tablist">
+        <!-- Populated dynamically by JS for all 12 screens -->
+      </div>
+    </nav>
+
+    <!-- Storybook Page Card (Illustration strictly separate from text) -->
+    <article id="storyCard" class="watercolor-card rounded-3xl p-4 sm:p-6 md:p-8 flex flex-col gap-5 page-enter">
+      
+      <!-- Cover Header (Shown only on Front Cover) -->
+      <div id="coverHeader" class="text-center space-y-2 pb-1">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-[#E8F0EB] text-[#4E6B59] font-bold text-xs sm:text-sm tracking-wide">
+          <span data-i18n="coverBadge">A gentle story about growing pak choi</span>
+        </span>
+        <h1 class="text-2xl sm:text-4xl md:text-[2.6rem] font-extrabold text-[#2D3436] tracking-tight leading-tight" data-i18n="coverTitle">
+          One Plant, One Step at a Time
+        </h1>
+      </div>
+
+      <!-- Scene Header (Shown on Pages 1–10 and Back Cover) -->
+      <div id="sceneHeader" class="hidden flex flex-wrap items-center justify-between gap-2 border-b border-[#EFEAE0] pb-3">
+        <div class="flex items-center gap-2.5">
+          <span id="pageNumberPill" class="px-3 py-1 rounded-xl bg-[#6B8E78] text-white font-extrabold text-sm">
+            Page 1 of 10
+          </span>
+          <h2 id="sceneTitle" class="text-xl sm:text-2xl font-extrabold text-[#2D3436]">
+            Gathering Around the Plants
+          </h2>
+        </div>
+        <span id="activeModeTag" class="px-3 py-1 rounded-xl bg-[#F6ECEE] text-[#6E494E] text-xs sm:text-sm font-bold">
+          🌱 Hands-On Helper
+        </span>
+      </div>
+
+      <!-- Uncluttered Watercolour Illustration Frame (Zero text overlaid inside artwork) -->
+      <div class="illustration-frame rounded-2xl overflow-hidden w-full aspect-[16/9] max-h-[410px] flex items-center justify-center relative">
+        <div id="illustrationContainer" class="w-full h-full flex items-center justify-center">
+          <!-- Custom Watercolor SVG injected here -->
+        </div>
+      </div>
+
+      <!-- Separate Story Text Area -->
+      <div id="storyTextSection" class="bg-[#FAF8F3] border border-[#E8E2D5] rounded-2xl p-4 sm:p-6 space-y-4">
+        
+        <!-- Narrative Sentences (Highlighted during Read Aloud) -->
+        <div id="narrativeContainer" class="text-lg sm:text-xl leading-relaxed text-[#2D3436] font-semibold">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Interactive Recurring Phrase Bar: "Look, try, wait, grow." -->
+        <div id="mantraBar" class="pt-3 border-t border-[#E5DFD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <button id="mantraListenBtn" type="button" class="group flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#E8F0EB] hover:bg-[#DCE8E0] border border-[#C3D6CA] text-left transition">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#6B8E78] text-white shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </span>
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-[#4E6B59]" data-i18n="tapToListen">Tap to Listen Together</span>
+              <span id="mantraPhraseText" class="text-lg sm:text-xl font-extrabold text-[#2D3436]" data-i18n="mantraPhrase">“Look, try, wait, grow.”</span>
+            </div>
+          </button>
+
+          <!-- 4-Step Visual Cue Chips -->
+          <div class="grid grid-cols-4 gap-1.5 sm:gap-2" aria-label="Four calm steps: Look, try, wait, grow">
+            <button type="button" data-step-word="Look" data-step-word-bm="Lihat" class="mantra-chip flex flex-col items-center justify-center px-2.5 py-2 rounded-xl bg-[#FFFDF9] hover:bg-[#E8F0EB] border border-[#DFD8C8] text-[#2D3436] transition">
+              <svg class="w-5 h-5 text-[#6B8E78] mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span class="text-xs sm:text-sm font-extrabold" data-i18n="look">Look</span>
+            </button>
+            <button type="button" data-step-word="Try" data-step-word-bm="Cuba" class="mantra-chip flex flex-col items-center justify-center px-2.5 py-2 rounded-xl bg-[#FFFDF9] hover:bg-[#E8F0EB] border border-[#DFD8C8] text-[#2D3436] transition">
+              <svg class="w-5 h-5 text-[#C49A9E] mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+              </svg>
+              <span class="text-xs sm:text-sm font-extrabold" data-i18n="try">Try</span>
+            </button>
+            <button type="button" data-step-word="Wait" data-step-word-bm="Tunggu" class="mantra-chip flex flex-col items-center justify-center px-2.5 py-2 rounded-xl bg-[#FFFDF9] hover:bg-[#E8F0EB] border border-[#DFD8C8] text-[#2D3436] transition">
+              <svg class="w-5 h-5 text-[#7D95A6] mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span class="text-xs sm:text-sm font-extrabold" data-i18n="wait">Wait</span>
+            </button>
+            <button type="button" data-step-word="Grow" data-step-word-bm="Tumbuh" class="mantra-chip flex flex-col items-center justify-center px-2.5 py-2 rounded-xl bg-[#FFFDF9] hover:bg-[#E8F0EB] border border-[#DFD8C8] text-[#2D3436] transition">
+              <svg class="w-5 h-5 text-[#6B8E78] mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+              </svg>
+              <span class="text-xs sm:text-sm font-extrabold" data-i18n="grow">Grow</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Front Cover Primary CTA (Only visible on Front Cover) -->
+        <div id="coverCtaContainer" class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-base sm:text-lg text-[#4B5356] font-medium" data-i18n="coverCtaText">
+            Join Aiden and his teachers in the classroom. You can help, watch quietly, or take a calm break anytime.
+          </p>
+        </div>
+
+        <!-- Back Cover Primary CTA (Only visible on Back Cover) -->
+        <div id="backCoverCtaContainer" class="hidden pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <span class="text-sm sm:text-base font-bold text-[#4E6B59]" data-i18n="thankYou">
+            Thank you for reading one calm step at a time.
+          </span>
+          <button id="readAgainBtn" type="button" class="w-full sm:w-auto shrink-0 px-7 py-4 rounded-2xl bg-[#6B8E78] hover:bg-[#597965] text-white font-extrabold text-lg shadow-sm transition flex items-center justify-center gap-2.5">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            <span data-i18n="readAgain">Read Again</span>
+          </button>
+        </div>
+
+      </div>
+    </article>
+
+    <!-- Bottom Large Touch-Friendly Page Navigation -->
+    <footer id="bottomNav" class="flex items-center justify-between gap-4 pb-2">
+      <button id="prevPageBtn" type="button" class="flex-1 sm:flex-initial sm:min-w-[170px] px-5 py-4 rounded-2xl bg-[#FFFDF9] hover:bg-[#F2EFE8] disabled:opacity-40 disabled:pointer-events-none border-2 border-[#DFD8C8] text-[#2D3436] font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 transition">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span data-i18n="back">Back</span>
+      </button>
+
+      <div class="hidden sm:flex flex-col items-center text-center">
+        <span id="footerPageIndicator" class="text-sm font-bold text-[#5A6266]" data-i18n="frontCover">Cover Page</span>
+      </div>
+
+      <button id="nextPageBtn" type="button" class="flex-1 sm:flex-initial sm:min-w-[170px] px-5 py-4 rounded-2xl bg-[#6B8E78] hover:bg-[#597965] disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 shadow-xs transition">
+        <span id="nextBtnLabel" data-i18n="nextPage">Next Page</span>
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    </footer>
+
+  </main>
+
+  <!-- Publisher Footer (SFE — Social Farming Ent., larger logo) -->
+  <footer class="bg-[#FFFDF9] border-t border-[#E5DFD3] px-4 py-3 flex items-center justify-center gap-4">
+    <img src="sfe_logo.png" alt="Social Farming Ent. logo" class="h-12 sm:h-14 w-auto" />
+    <span class="text-sm sm:text-base text-[#5A6266] font-medium" data-i18n="publisherTagline">Social Farming Ent. — Established in 2024</span>
+  </footer>
+
+  <!-- Sensory Calm Break Overlay Modal -->
+  <div id="calmBreakModal" class="hidden fixed inset-0 z-50 bg-[#2D3436]/45 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="calmModalTitle">
+    <div class="bg-[#FAF8F3] border-2 border-[#D8D0C1] rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-xl space-y-6">
+      <div class="space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-[#F6ECEE] text-[#7D5257] text-xs font-extrabold uppercase tracking-wider" data-i18n="quietSpace">
+          Quiet Space
+        </span>
+        <h2 id="calmModalTitle" class="text-2xl sm:text-3xl font-extrabold text-[#2D3436]" data-i18n="calmBreak">
+          Take a Calm Break
+        </h2>
+        <p class="text-base text-[#5A6266] font-medium" data-i18n="calmBreakBody">
+          Your page is saved right where you left it. Rest your eyes, take slow breaths, and come back whenever you are ready.
+        </p>
+      </div>
+
+      <!-- Slow Breathing Visual Circle -->
+      <div class="py-4 flex flex-col items-center justify-center">
+        <div class="w-44 h-44 rounded-full border-4 border-[#6B8E78] bg-[#DCE9E0] flex items-center justify-center breathing-orb shadow-inner">
+          <span id="breathCueText" class="text-lg sm:text-xl font-extrabold text-[#2D3436] px-4" data-i18n="breatheIn">
+            Breathe in...
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+        <button id="softChimeBreakBtn" type="button" class="px-5 py-3.5 rounded-2xl bg-[#E8F0EB] hover:bg-[#DCE8E0] text-[#3B5444] font-bold text-base transition">
+          <span data-i18n="playChime">Play Gentle Chime</span>
+        </button>
+        <button id="resumeStoryBtn" type="button" class="px-6 py-3.5 rounded-2xl bg-[#6B8E78] hover:bg-[#597965] text-white font-extrabold text-base transition">
+          <span data-i18n="readyReturn">I'm Ready to Return</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    /**
+     * Complete 12-Screen Storybook Data
+     * Each scene now uses a real watercolour illustration (images/scene_NN.jpg)
+     * placed in the exact production order: front cover → pages 1–10 → back cover.
+     * Strictly preserving exact scene order, narrative text, and separate illustration visuals.
+     */
+    /**
+     * Bilingual UI Strings (English & Bahasa Melayu)
+     */
+    const i18n = {
+      en: {
+        brandText: 'Children Story Book',
+        brandTextShort: 'Story Book',
+        readAloud: 'Read Aloud',
+        stopVoice: 'Stop Voice',
+        paceLabel: 'Pace',
+        paceCalm: 'Calm',
+        paceSlower: 'Slower',
+        calmBreak: 'Take a Calm Break',
+        comfortSettings: 'Comfort Settings',
+        comfortSettingsShort: 'Settings',
+        coverBadge: 'A gentle story about growing pak choi',
+        coverTitle: 'One Plant, One Step at a Time',
+        coverCtaText: 'Join Aiden and his teachers in the classroom. You can help, watch quietly, or take a calm break anytime.',
+        frontCover: 'Front Cover',
+        backCover: 'Back Cover',
+        coverPageIndicator: 'Cover Page',
+        back: 'Back',
+        nextPage: 'Next Page',
+        startStory: 'Start Story',
+        finished: 'Finished',
+        storyComplete: 'Story Complete \u2014 You can read again anytime',
+        nextPrefix: 'Next:',
+        pageWord: 'Page',
+        ofWord: 'of',
+        tapToListen: 'Tap to Listen Together',
+        mantraPhrase: '\u201cLook, try, wait, grow.\u201d',
+        mantraSpoken: 'Look, try, wait, grow.',
+        look: 'Look', try: 'Try', wait: 'Wait', grow: 'Grow',
+        thankYou: 'Thank you for reading one calm step at a time.',
+        readAgain: 'Read Again',
+        quietSpace: 'Quiet Space',
+        calmBreakBody: 'Your page is saved right where you left it. Rest your eyes, take slow breaths, and come back whenever you are ready.',
+        breatheIn: 'Breathe in...',
+        breatheOut: 'Breathe out...',
+        playChime: 'Play Gentle Chime',
+        readyReturn: 'I\'m Ready to Return',
+        howToJoin: 'How do you want to join today?',
+        everyWayWelcome: '(Every way is welcome)',
+        handsOnHelper: 'Hands-On Helper',
+        quietWatcher: 'Quiet Watcher',
+        takeBreak: 'Take a Break',
+        readingComfort: 'Reading & Visual Comfort',
+        textSize: 'Text Size',
+        standard: 'Standard',
+        large: 'Large',
+        extraClearFont: 'Extra Clear Font',
+        stillPictures: 'Still Pictures (Calm Mode)',
+        on: 'On',
+        off: 'Off',
+        keyboardTip: 'Tip: You can also use your keyboard Left and Right arrow keys to turn pages.',
+        modeHelperAffirm: 'You chose Hands-On Helper. You can try a step or switch anytime you like.',
+        modeWatcherAffirm: 'You chose Quiet Watcher. Looking and listening calmly is a great way to be part of the group.',
+        modeBreakAffirm: 'You chose Take a Break. You can rest anytime and return whenever you feel ready.',
+        modeHelperTag: '\ud83c\udf31 Hands-On Helper',
+        modeWatcherTag: '\ud83d\udc40 Quiet Watcher',
+        modeBreakTag: '\u2601\ufe0f Resting & Watching',
+        publisherTagline: 'Social Farming Ent. — Established in 2024'
+      },
+      bm: {
+        brandText: 'Buku Cerita Kanak-kanak',
+        brandTextShort: 'Buku Cerita',
+        readAloud: 'Baca Kuat',
+        stopVoice: 'Hentikan Suara',
+        paceLabel: 'Kelajuan',
+        paceCalm: 'Tenang',
+        paceSlower: 'Lebih Perlahan',
+        calmBreak: 'Rehat Sejenak',
+        comfortSettings: 'Tetapan Selesa',
+        comfortSettingsShort: 'Tetapan',
+        coverBadge: 'Cerita lembut tentang menanam pak choi',
+        coverTitle: 'Satu Pokok, Satu Langkah pada Satu Masa',
+        coverCtaText: 'Sertai Aiden dan gurunya di bilik darjah. Anda boleh membantu, memperhatikan dengan tenang, atau berehat sejenak pada bila-bila masa.',
+        frontCover: 'Kulit Depan',
+        backCover: 'Kulit Belakang',
+        coverPageIndicator: 'Kulit Depan',
+        back: 'Kembali',
+        nextPage: 'Halaman Seterusnya',
+        startStory: 'Mula Cerita',
+        finished: 'Selesai',
+        storyComplete: 'Cerita Selesai \u2014 Anda boleh baca semula pada bila-bila masa',
+        nextPrefix: 'Seterusnya:',
+        pageWord: 'Halaman',
+        ofWord: 'dari',
+        tapToListen: 'Ketuk untuk Dengar Bersama',
+        mantraPhrase: '\u201cLihat, cuba, tunggu, tumbuh.\u201d',
+        mantraSpoken: 'Lihat, cuba, tunggu, tumbuh.',
+        look: 'Lihat', try: 'Cuba', wait: 'Tunggu', grow: 'Tumbuh',
+        thankYou: 'Terima kasih kerana membaca satu langkah tenang pada satu masa.',
+        readAgain: 'Baca Semula',
+        quietSpace: 'Ruang Senyap',
+        calmBreakBody: 'Halaman anda disimpan di tempat anda tinggalkan. Rehatkan mata anda, tarik nafas perlahan, dan kembali bila-bila anda sedia.',
+        breatheIn: 'Tarik nafas...',
+        breatheOut: 'Hembus nafas...',
+        playChime: 'Main Bunyi Lembut',
+        readyReturn: 'Saya Sedia untuk Kembali',
+        howToJoin: 'Bagaimana anda mahu sertai hari ini?',
+        everyWayWelcome: '(Semua cara dialu-alukan)',
+        handsOnHelper: 'Pembantu Aktif',
+        quietWatcher: 'Pemerhati Senyap',
+        takeBreak: 'Ambil Rehat',
+        readingComfort: 'Keselesaan Membaca & Visual',
+        textSize: 'Saiz Teks',
+        standard: 'Biasa',
+        large: 'Besar',
+        extraClearFont: 'Font Lebih Jelas',
+        stillPictures: 'Gambar Diam (Mod Tenang)',
+        on: 'Buka',
+        off: 'Tutup',
+        keyboardTip: 'Tip: Anda juga boleh guna kekunci anak panah Kiri dan Kanan untuk tukar halaman.',
+        modeHelperAffirm: 'Anda pilih Pembantu Aktif. Anda boleh cuba satu langkah atau tukar pada bila-bila masa.',
+        modeWatcherAffirm: 'Anda pilih Pemerhati Senyap. Melihat dan mendengar dengan tenang adalah cara yang baik untuk menyertai kumpulan.',
+        modeBreakAffirm: 'Anda pilih Ambil Rehat. Anda boleh berehat pada bila-bila masa dan kembali bila anda sedia.',
+        modeHelperTag: '\ud83c\udf31 Pembantu Aktif',
+        modeWatcherTag: '\ud83d\udc40 Pemerhati Senyap',
+        modeBreakTag: '\u2601\ufe0f Berehat & Memperhatikan',
+        publisherTagline: 'Social Farming Ent. — Ditubuhkan pada 2024'
+      }
+    };
+
+    function t(key) {
+      const lang = state.lang || 'en';
+      return (i18n[lang] && i18n[lang][key]) || i18n.en[key] || key;
+    }
+
+    function applyLanguage() {
+      const lang = state.lang || 'en';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = (i18n[lang] && i18n[lang][key]) || i18n.en[key];
+        if (val !== undefined) el.textContent = val;
+      });
+      // Update language toggle label (shows the language you'll switch TO)
+      document.getElementById('langLabel').textContent = (lang === 'en') ? 'BM' : 'EN';
+      // Swap SUMUNI logo between English and Malay versions
+      const sumuniLogo = document.getElementById('sumuniLogo');
+      if (sumuniLogo) {
+        sumuniLogo.src = (lang === 'bm') ? 'sumuni_bm.jpg' : 'sumuni_en.jpg';
+      }
+      // Refresh participation mode tag & affirmation in the new language
+      if (typeof updateParticipationMode === 'function' && state.participationMode) {
+        updateParticipationMode(state.participationMode);
+      }
+      // Re-render current page so dynamic text picks up the new language
+      renderPage(state.currentIndex);
+    }
+
+    const STORY_PAGES = [
+      {
+        id: 'front-cover',
+        stepLabel: 'Cover', stepLabelBm: 'Kulit',
+        badge: 'Front Cover', badgeBm: 'Kulit Depan',
+        title: 'One Plant, One Step at a Time',
+        titleBm: 'Satu Pokok, Satu Langkah pada Satu Masa',
+        sentences: [],
+        sentencesBm: [],
+        alt: 'Watercolour classroom scene showing Aiden in a dark blue shirt and two supportive adults gathered calmly around a green hydroponic container with leafy green plants.',
+        image: 'scene_00_cover.jpg',
+        readAloud: ['Here is a story about growing a pak choi plant. Join Aiden and his teachers in the classroom. We will see what happens, one step at a time. You can help, watch quietly, or take a calm break anytime.'],
+        readAloudBm: ['Ini sebuah cerita tentang menanam pokok pak choi. Sertai Aiden dan gurunya di bilik darjah. Kita akan lihat apa yang berlaku, satu langkah pada satu masa. Anda boleh membantu, memperhatikan dengan tenang, atau berehat sejenak pada bila-bila masa.']
+      },
+      {
+        id: 'page-1',
+        stepLabel: '1',
+        badge: 'Page 1 of 10', badgeBm: 'Halaman 1 dari 10',
+        title: 'Meet the Plant', titleBm: 'Kenali Pokok',
+        sentences: ['Here is our pak choi plant.', 'We can look together.'],
+        sentencesBm: ['Ini pokok pak choi kita.', 'Kita boleh lihat bersama.'],
+        alt: 'Aiden standing beside the green hydroponic plant container on the wooden classroom table with Nancy nearby.',
+        image: 'scene_01.jpg',
+        readAloud: ['Here is our pak choi plant.', 'We can look at it together.'],
+        readAloudBm: ['Ini pokok pak choi kita.', 'Kita boleh lihat bersama.']
+      },
+      {
+        id: 'page-2',
+        stepLabel: '2',
+        badge: 'Page 2 of 10', badgeBm: 'Halaman 2 dari 10',
+        title: 'Look at the Materials', titleBm: 'Lihat Bahan-bahan',
+        sentences: ['Here are the growing things.', 'We can watch or help.'],
+        sentencesBm: ['Ini bahan-bahan untuk ditanam.', 'Kita boleh melihat atau membantu.'],
+        alt: 'Aiden and the supportive adult looking calmly at nursery trays, green growing cubes, seeds, and small tools arranged on the wooden table.',
+        image: 'scene_02.jpg',
+        readAloud: ['Here are the things we will use.', 'You can watch, or help if you want.'],
+        readAloudBm: ['Ini benda yang kita akan gunakan.', 'Anda boleh melihat, atau membantu jika anda mahu.']
+      },
+      {
+        id: 'page-3',
+        stepLabel: '3',
+        badge: 'Page 3 of 10', badgeBm: 'Halaman 3 dari 10',
+        title: 'Plant the Seeds', titleBm: 'Tanam Benih',
+        sentences: ['The sponge gets a gentle mist.', 'A seed goes inside.'],
+        sentencesBm: ['Span itu dikabut dengan lembut.', 'Satu benih masuk ke dalam.'],
+        alt: 'Close-up watercolour view of Aiden spraying a gentle water mist onto a green nursery cube inside a dark tray while a supportive adult hand steadies the tray.',
+        image: 'scene_03.jpg',
+        readAloud: ['The sponge gets a little mist.', 'Now a seed goes inside.'],
+        readAloudBm: ['Span itu dikabut sedikit.', 'Sekarang satu benih masuk ke dalam.']
+      },
+      {
+        id: 'page-4',
+        stepLabel: '4',
+        badge: 'Page 4 of 10', badgeBm: 'Halaman 4 dari 10',
+        title: 'Time to Wait', titleBm: 'Masa Menunggu',
+        sentences: ['The seeds rest under the cover.', 'Now we wait.'],
+        sentencesBm: ['Benih berehat di bawah tutup.', 'Sekarang kita tunggu.'],
+        alt: 'Aiden and the supportive adult gently lowering the lid over the nursery tray on the wooden table, with a tiny green sprout visible inside.',
+        image: 'scene_04.jpg',
+        readAloud: ['The seeds are tucked under the cover.', 'Now we wait. We can look again later.'],
+        readAloudBm: ['Benih tersimpan di bawah tutup.', 'Sekarang kita tunggu. Kita boleh lihat semula nanti.']
+      },
+      {
+        id: 'page-5',
+        stepLabel: '5',
+        badge: 'Page 5 of 10', badgeBm: 'Halaman 5 dari 10',
+        title: 'The Adult Prepares', titleBm: 'Guru Bersedia',
+        sentences: ['The adult prepares the bucket.', 'The child can watch from a comfortable place.'],
+        sentencesBm: ['Guru menyediakan baldi.', 'Kanak-kanak boleh melihat dari tempat yang selesa.'],
+        alt: 'The supportive adult kneeling beside the open green hydroponic container, pouring clear water from a measuring pitcher while the white lid rests nearby.',
+        image: 'scene_05.jpg',
+        readAloud: ['The adult is getting the bucket ready.', 'The special plant food is for adults to handle.'],
+        readAloudBm: ['Guru sedang menyediakan baldi.', 'Makanan tumbuhan khas adalah untuk guru uruskan.']
+      },
+      {
+        id: 'page-6',
+        stepLabel: '6',
+        badge: 'Page 6 of 10', badgeBm: 'Halaman 6 dari 10',
+        title: 'Place the Seedling', titleBm: 'Letak Anak Benih',
+        sentences: ['The seedling goes into the net cup.', 'The adult helps it stay in place.'],
+        sentencesBm: ['Anak benih masuk ke dalam cawan jejaring.', 'Guru membantu ia kekal di tempat.'],
+        alt: 'Aiden and the supportive adult at the wooden table placing a leafy seedling cube into a black net pot on the white lid beside a cup of round clay pellets.',
+        image: 'scene_06.jpg',
+        readAloud: ['The seedling has little leaves.', 'The adult helps place it in the net cup.'],
+        readAloudBm: ['Anak benih ada daun kecil.', 'Guru membantu meletakkannya dalam cawan jejaring.']
+      },
+      {
+        id: 'page-7',
+        stepLabel: '7',
+        badge: 'Page 7 of 10', badgeBm: 'Halaman 7 dari 10',
+        title: 'Look at the Plant', titleBm: 'Lihat Pokok',
+        sentences: ['We look at the leaves.', 'We notice what has changed.'],
+        sentencesBm: ['Kita lihat daun-daun.', 'Kita perhatikan apa yang berubah.'],
+        alt: 'Aiden kneeling and pointing gently at a growing green leaf in the hydroponic container while Nancy crouches nearby with a warm smile.',
+        image: 'scene_07.jpg',
+        readAloud: ['Let\'s look at the leaves.', 'We can notice what has changed.'],
+        readAloudBm: ['Mari kita lihat daun-daun.', 'Kita boleh perhatikan apa yang berubah.']
+      },
+      {
+        id: 'page-8',
+        stepLabel: '8',
+        badge: 'Page 8 of 10', badgeBm: 'Halaman 8 dari 10',
+        title: 'Mark What We Noticed', titleBm: 'Tandai Perhatian Kita',
+        sentences: ['We see a leaf.', 'We writes and color it on the worksheet.'],
+        sentencesBm: ['Kita nampak satu daun.', 'Kita tulis dan warnakannya pada lembaran kerja.'],
+        alt: 'Aiden at the wooden table pointing at the leafy green plant in the hydroponic container while marking a grid observation sheet with a pencil beside the supportive adult.',
+        image: 'scene_08.jpg',
+        readAloud: ['You noticed a leaf.', 'Would you like to write it down or color it on the worksheet?'],
+        readAloudBm: ['Anda perasan satu daun.', 'Anda mahu tuliskannya atau warnakannya pada lembaran kerja?']
+      },
+      {
+        id: 'page-9',
+        stepLabel: '9',
+        badge: 'Page 9 of 10', badgeBm: 'Halaman 9 dari 10',
+        title: 'Pick a Leaf', titleBm: 'Petik Satu Daun',
+        sentences: ['The adult cuts a leaf.', 'We rinse it together.'],
+        sentencesBm: ['Guru memotong satu daun.', 'Kita bilas bersama.'],
+        alt: 'Close-up watercolour scene of the supportive adult carefully trimming a leaf from the plant while Aiden rinses a green leaf gently in a bowl of clear water.',
+        image: 'scene_09.jpg',
+        readAloud: ['The adult will cut one leaf.', 'We can rinse it together, with the adult\'s help.'],
+        readAloudBm: ['Guru akan memotong satu daun.', 'Kita boleh membilasnya bersama, dengan bantuan guru.']
+      },
+      {
+        id: 'page-10',
+        stepLabel: '10',
+        badge: 'Page 10 of 10', badgeBm: 'Halaman 10 dari 10',
+        title: 'We Grew a Plant', titleBm: 'Kita Tanam Pokok',
+        sentences: ['Our plant has grown.', 'We cared for it together.'],
+        sentencesBm: ['Pokok kita telah membesar.', 'Kita menjaganya bersama.'],
+        alt: 'Aiden standing happily between the two supportive adults beside the wooden bench and the green hydroponic container full of healthy leafy greens.',
+        image: 'scene_10.jpg',
+        readAloud: ['Our plant has grown.', 'We cared for it together, one step at a time.'],
+        readAloudBm: ['Pokok kita telah membesar.', 'Kita menjaganya bersama, satu langkah pada satu masa.']
+      },
+      {
+        id: 'back-cover',
+        stepLabel: 'End', stepLabelBm: 'Tamat',
+        badge: 'Back Cover', badgeBm: 'Kulit Belakang',
+        title: 'One Plant, One Step at a Time',
+        titleBm: 'Satu Pokok, Satu Langkah pada Satu Masa',
+        sentences: ['A seed needs care and time to grow.', 'We can learn one step at a time.'],
+        sentencesBm: ['Benih memerlukan penjagaan dan masa untuk membesar.', 'Kita boleh belajar satu langkah pada satu masa.'],
+        alt: 'Closing watercolour illustration of Aiden holding his leaf observation drawing sheet beside the healthy green hydroponic plants and both supportive adults.',
+        image: 'scene_11_back.jpg',
+        readAloud: ['Seeds take time to grow.', 'We can take our time, too.'],
+        readAloudBm: ['Benih memerlukan masa untuk membesar.', 'Kita juga boleh mengambil masa kita.']
+      }
+    ];
+
+    /**
+     * Application State
+     */
+    const state = {
+      currentIndex: 0,
+      isSpeaking: false,
+      lang: 'en',
+      speechRate: 0.92, // Calm default pace
+      rateMode: 'Calm', // 'Calm' (0.92) or 'Slower' (0.76)
+      sfxEnabled: true,
+      participationMode: 'helper', // 'helper' | 'watcher' | 'break'
+      largeText: false,
+      extraClearFont: false,
+      calmMode: false
+    };
+
+    /**
+     * Web Audio API Gentle Chime Synthesizer (Zero external sound URLs)
+     * @param freq       frequency in Hz (default C5)
+     * @param duration   seconds
+     * @param force      if true, bypass the SFX toggle (used by the explicit
+     *                   "Play Gentle Chime" button in the Calm Break modal)
+     */
+    let audioCtx = null;
+    function playGentleChime(freq = 523.25, duration = 0.55, force = false) {
+      if (!force && !state.sfxEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        // Always try to resume — some browsers suspend the context until a gesture
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.01, now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {
+        // Ignore if browser blocks audio before user gesture
+      }
+    }
+
+    /**
+     * Play a gentle multi-note wind-chime sequence (used by the Calm Break
+     * "Play Gentle Chime" button). Always plays regardless of SFX toggle.
+     */
+    function playGentleChimeSequence() {
+      const notes = [523.25, 659.25, 783.99];  // C5, E5, G5 — a soft major arpeggio
+      notes.forEach((freq, i) => {
+        setTimeout(() => playGentleChime(freq, 1.2, true), i * 380);
+      });
+    }
+
+    /**
+     * Web Speech API Read Aloud Engine with Sentence Highlighting
+     */
+    const synth = window.speechSynthesis;
+
+    function stopSpeech() {
+      if (synth) {
+        synth.cancel();
+      }
+      state.isSpeaking = false;
+      updateReadAloudButton();
+      clearSentenceHighlights();
+    }
+
+    function clearSentenceHighlights() {
+      document.querySelectorAll('.sentence-span').forEach(el => {
+        el.classList.remove('sentence-active');
+      });
+    }
+
+    function updateReadAloudButton() {
+      const label = document.getElementById('readAloudLabel');
+      const btn = document.getElementById('readAloudBtn');
+      if (state.isSpeaking) {
+        label.textContent = t('stopVoice');
+        btn.classList.replace('bg-[#6B8E78]', 'bg-[#9B6E73]');
+        btn.classList.replace('hover:bg-[#5A7A66]', 'hover:bg-[#855B60]');
+      } else {
+        label.textContent = t('readAloud');
+        btn.classList.replace('bg-[#9B6E73]', 'bg-[#6B8E78]');
+        btn.classList.replace('hover:bg-[#855B60]', 'hover:bg-[#5A7A66]');
+      }
+    }
+
+    function speakLines(linesWithElements) {
+      if (!synth) return;
+      stopSpeech();
+      if (!linesWithElements.length) return;
+
+      state.isSpeaking = true;
+      updateReadAloudButton();
+
+      let idx = 0;
+      function speakNext() {
+        if (!state.isSpeaking || idx >= linesWithElements.length) {
+          state.isSpeaking = false;
+          updateReadAloudButton();
+          clearSentenceHighlights();
+          return;
+        }
+
+        const item = linesWithElements[idx];
+        clearSentenceHighlights();
+        if (item.el) {
+          item.el.classList.add('sentence-active');
+        }
+
+        const utterance = new SpeechSynthesisUtterance(item.text);
+        utterance.rate = state.speechRate;
+        utterance.pitch = 1.02;
+        utterance.lang = (state.lang === 'bm') ? 'ms-MY' : 'en-US';
+
+        // Prefer a calm natural voice matching the current language
+        const voices = synth.getVoices();
+        const langPrefix = (state.lang === 'bm') ? 'ms' : 'en';
+        const preferred = voices.find(v => new RegExp(langPrefix, 'i').test(v.lang) && /(Samantha|Daniel|Karen|Google UK English Female|Microsoft Aria|Natural|Google Bahasa|Microsoft|Fatimah)/i.test(v.name))
+          || voices.find(v => new RegExp(langPrefix, 'i').test(v.lang));
+        if (preferred) utterance.voice = preferred;
+
+        utterance.onend = () => {
+          idx++;
+          if (state.isSpeaking) {
+            setTimeout(speakNext, 260); // Calm gentle pause between sentences
+          }
+        };
+
+        utterance.onerror = () => {
+          state.isSpeaking = false;
+          updateReadAloudButton();
+          clearSentenceHighlights();
+        };
+
+        synth.speak(utterance);
+      }
+
+      speakNext();
+    }
+
+    function readCurrentPage() {
+      if (state.isSpeaking) {
+        stopSpeech();
+        return;
+      }
+
+      const lang = state.lang || 'en';
+      const pick = (en, bm) => (lang === 'bm' && bm) ? bm : en;
+      const page = STORY_PAGES[state.currentIndex];
+      const queue = [];
+
+      if (page.id === 'front-cover') {
+        const coverArr = pick(page.readAloud, page.readAloudBm);
+        const coverText = Array.isArray(coverArr) ? coverArr.join(' ') : coverArr;
+        queue.push({ text: coverText, el: null });
+      } else {
+        // NOTE: The mantra "Look, try, wait, grow." is NOT read here — it has its
+        // own "Tap to Listen Together" button below for optional independent play.
+        const spans = Array.from(document.querySelectorAll('#narrativeContainer .sentence-span'));
+        const readLines = pick(page.readAloud, page.readAloudBm) || pick(page.sentences, page.sentencesBm);
+        readLines.forEach((line, i) => {
+          queue.push({ text: line, el: spans[i] || null });
+        });
+      }
+
+      speakLines(queue);
+    }
+
+    /**
+     * Render Current Page & Predictable Progress Bar
+     */
+    function renderPage(index) {
+      stopSpeech();
+      state.currentIndex = Math.max(0, Math.min(STORY_PAGES.length - 1, index));
+      const page = STORY_PAGES[state.currentIndex];
+
+      // Animate card smoothly unless Calm Mode is enabled
+      const card = document.getElementById('storyCard');
+      card.classList.remove('page-enter');
+      void card.offsetWidth;
+      if (!state.calmMode) {
+        card.classList.add('page-enter');
+      }
+
+      // Update Step Badge & Next Step Preview (language-aware)
+      const lang = state.lang || 'en';
+      const pick = (en, bm) => (lang === 'bm' && bm) ? bm : en;
+      document.getElementById('stepBadge').textContent = pick(page.badge, page.badgeBm);
+      const nextPreviewEl = document.getElementById('nextStepPreview');
+      if (state.currentIndex < STORY_PAGES.length - 1) {
+        const nextPage = STORY_PAGES[state.currentIndex + 1];
+        nextPreviewEl.textContent = `${t('nextPrefix')} ${pick(nextPage.badge, nextPage.badgeBm)} — ${pick(nextPage.title, nextPage.titleBm)}`;
+      } else {
+        nextPreviewEl.textContent = t('storyComplete');
+      }
+
+      // Render 12 Predictable Progress Dots
+      const dotsContainer = document.getElementById('progressDots');
+      dotsContainer.innerHTML = '';
+      STORY_PAGES.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', idx === state.currentIndex ? 'true' : 'false');
+        btn.setAttribute('aria-label', `${pick(p.badge, p.badgeBm)}: ${pick(p.title, p.titleBm)}`);
+        btn.title = `${pick(p.badge, p.badgeBm)}: ${pick(p.title, p.titleBm)}`;
+
+        const isCurrent = idx === state.currentIndex;
+        const isPast = idx < state.currentIndex;
+
+        btn.className = `h-8 sm:h-9 rounded-xl text-xs font-extrabold transition flex items-center justify-center border ${
+          isCurrent
+            ? 'bg-[#6B8E78] text-white border-[#4E6B59] shadow-2xs scale-[1.03]'
+            : isPast
+              ? 'bg-[#DCE8E0] text-[#3B5444] border-[#B6CEBE] hover:bg-[#CEE0D4]'
+              : 'bg-[#FAF8F3] text-[#5A6266] border-[#E0D9CC] hover:bg-[#EFECE4]'
+        }`;
+        btn.textContent = pick(p.stepLabel, p.stepLabelBm);
+        btn.addEventListener('click', () => {
+          playGentleChime(440 + idx * 18, 0.35);
+          renderPage(idx);
+        });
+        dotsContainer.appendChild(btn);
+      });
+
+      // Toggle Cover vs Story Headers
+      const coverHeader = document.getElementById('coverHeader');
+      const sceneHeader = document.getElementById('sceneHeader');
+      const narrativeContainer = document.getElementById('narrativeContainer');
+      const mantraBar = document.getElementById('mantraBar');
+      const coverCta = document.getElementById('coverCtaContainer');
+      const backCoverCta = document.getElementById('backCoverCtaContainer');
+
+      if (page.id === 'front-cover') {
+        coverHeader.classList.remove('hidden');
+        sceneHeader.classList.add('hidden');
+        narrativeContainer.classList.add('hidden');
+        mantraBar.classList.add('hidden');
+        coverCta.classList.remove('hidden');
+        backCoverCta.classList.add('hidden');
+      } else {
+        coverHeader.classList.add('hidden');
+        sceneHeader.classList.remove('hidden');
+        narrativeContainer.classList.remove('hidden');
+        coverCta.classList.add('hidden');
+
+        document.getElementById('pageNumberPill').textContent = pick(page.badge, page.badgeBm);
+        document.getElementById('sceneTitle').textContent = pick(page.title, page.titleBm);
+
+        // Render separate sentences for clean highlighting (language-aware)
+        const displaySentences = pick(page.sentences, page.sentencesBm);
+        narrativeContainer.innerHTML = displaySentences
+          .map(s => `<span class="sentence-span inline-block mr-1.5">${s}</span>`)
+          .join(' ');
+
+        if (page.id === 'back-cover') {
+          mantraBar.classList.add('hidden');
+          backCoverCta.classList.remove('hidden');
+        } else {
+          mantraBar.classList.remove('hidden');
+          backCoverCta.classList.add('hidden');
+        }
+      }
+
+      // Inject Clean Uncluttered Illustration
+      const illContainer = document.getElementById('illustrationContainer');
+      illContainer.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = page.image;
+      img.alt = page.alt;
+      img.className = 'w-full h-full object-cover';
+      img.loading = 'lazy';
+      // Gentle fade-in for the illustration unless Calm Mode is on
+      if (!state.calmMode) {
+        img.style.opacity = '0';
+        img.style.transition = 'opacity 0.4s ease';
+        img.addEventListener('load', () => { requestAnimationFrame(() => { img.style.opacity = '1'; }); });
+        // If image is cached, load event may not fire — force a reveal
+        if (img.complete) requestAnimationFrame(() => { img.style.opacity = '1'; });
+      }
+      illContainer.appendChild(img);
+
+      // Update Bottom Navigation State
+      const prevBtn = document.getElementById('prevPageBtn');
+      const nextBtn = document.getElementById('nextPageBtn');
+      const nextBtnLabel = document.getElementById('nextBtnLabel');
+      const footerIndicator = document.getElementById('footerPageIndicator');
+
+      prevBtn.disabled = state.currentIndex === 0;
+      nextBtn.disabled = state.currentIndex === STORY_PAGES.length - 1;
+
+      if (state.currentIndex === 0) {
+        nextBtnLabel.textContent = t('startStory');
+        footerIndicator.textContent = t('coverPageIndicator');
+      } else if (state.currentIndex === STORY_PAGES.length - 2) {
+        nextBtnLabel.textContent = t('backCover');
+        footerIndicator.textContent = pick(page.badge, page.badgeBm);
+      } else if (state.currentIndex === STORY_PAGES.length - 1) {
+        nextBtnLabel.textContent = t('finished');
+        footerIndicator.textContent = t('backCover');
+      } else {
+        nextBtnLabel.textContent = t('nextPage');
+        footerIndicator.textContent = pick(page.badge, page.badgeBm);
+      }
+
+      applyTypographyPreferences();
+    }
+
+    /**
+     * Typography & Comfort Preferences
+     */
+    function applyTypographyPreferences() {
+      const narrative = document.getElementById('narrativeContainer');
+      if (state.largeText) {
+        narrative.classList.remove('text-lg', 'sm:text-xl');
+        narrative.classList.add('text-xl', 'sm:text-2xl', 'leading-loose');
+      } else {
+        narrative.classList.remove('text-xl', 'sm:text-2xl', 'leading-loose');
+        narrative.classList.add('text-lg', 'sm:text-xl');
+      }
+    }
+
+    function updateParticipationMode(mode) {
+      state.participationMode = mode;
+      const affirmationKeys = { helper: 'modeHelperAffirm', watcher: 'modeWatcherAffirm', break: 'modeBreakAffirm' };
+      const tagKeys = { helper: 'modeHelperTag', watcher: 'modeWatcherTag', break: 'modeBreakTag' };
+
+      document.getElementById('modeAffirmation').textContent = t(affirmationKeys[mode]);
+      // Set the active mode tag directly (emoji + translated label)
+      document.getElementById('activeModeTag').textContent = t(tagKeys[mode]);
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const isSelected = btn.dataset.mode === mode;
+        btn.className = `mode-btn flex flex-col items-center justify-center p-2.5 rounded-xl border-2 font-bold text-xs sm:text-sm transition ${
+          isSelected
+            ? 'border-[#6B8E78] bg-[#E8F0EB] text-[#2D3436]'
+            : 'border-[#E5DFD3] bg-[#FAF8F3] hover:bg-[#F2EFE8] text-[#2D3436]'
+        }`;
+      });
+
+      if (mode === 'break') {
+        openCalmBreakModal();
+      }
+    }
+
+    /**
+     * Calm Break Modal & Gentle Breathing Text Cycle
+     */
+    let breathInterval = null;
+    function openCalmBreakModal() {
+      stopSpeech();
+      playGentleChime(392.0, 0.7);
+      const modal = document.getElementById('calmBreakModal');
+      const cue = document.getElementById('breathCueText');
+      modal.classList.remove('hidden');
+
+      let inhaling = true;
+      cue.textContent = t('breatheIn');
+      clearInterval(breathInterval);
+      breathInterval = setInterval(() => {
+        inhaling = !inhaling;
+        cue.textContent = inhaling ? t('breatheIn') : t('breatheOut');
+      }, 4000);
+    }
+
+    function closeCalmBreakModal() {
+      const modal = document.getElementById('calmBreakModal');
+      modal.classList.add('hidden');
+      clearInterval(breathInterval);
+      playGentleChime(523.25, 0.45);
+    }
+
+    /**
+     * Event Listeners Setup
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Language Toggle
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        state.lang = (state.lang === 'en') ? 'bm' : 'en';
+        playGentleChime(493.88, 0.3);
+        applyLanguage();
+      });
+
+      // Navigation — clicking SUMUNI logo returns to cover
+      document.getElementById('homeBtn').addEventListener('click', () => {
+        playGentleChime(440, 0.35);
+        renderPage(0);
+      });
+
+      // Start Reading button was removed from the cover — navigation is via
+      // the bottom "Next Page" button or the progress dots.
+
+      document.getElementById('readAgainBtn').addEventListener('click', () => {
+        playGentleChime(523.25, 0.45);
+        renderPage(0);
+      });
+
+      document.getElementById('prevPageBtn').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          playGentleChime(466.16, 0.35);
+          renderPage(state.currentIndex - 1);
+        }
+      });
+
+      document.getElementById('nextPageBtn').addEventListener('click', () => {
+        if (state.currentIndex < STORY_PAGES.length - 1) {
+          playGentleChime(523.25, 0.35);
+          renderPage(state.currentIndex + 1);
+        }
+      });
+
+      // Keyboard Left / Right Arrow Support
+      document.addEventListener('keydown', (e) => {
+        const modalOpen = !document.getElementById('calmBreakModal').classList.contains('hidden');
+        if (modalOpen) {
+          if (e.key === 'Escape') closeCalmBreakModal();
+          return;
+        }
+        if (e.key === 'ArrowRight' && state.currentIndex < STORY_PAGES.length - 1) {
+          playGentleChime(523.25, 0.35);
+          renderPage(state.currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' && state.currentIndex > 0) {
+          playGentleChime(466.16, 0.35);
+          renderPage(state.currentIndex - 1);
+        }
+      });
+
+      // Read Aloud Controls
+      document.getElementById('readAloudBtn').addEventListener('click', readCurrentPage);
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        stopSpeech();
+        readCurrentPage();
+      });
+
+      document.getElementById('speedToggleBtn').addEventListener('click', () => {
+        if (state.rateMode === 'Calm') {
+          state.rateMode = 'Slower';
+          state.speechRate = 0.76;
+        } else {
+          state.rateMode = 'Calm';
+          state.speechRate = 0.92;
+        }
+        document.getElementById('speedLabel').textContent = t(state.rateMode === 'Calm' ? 'paceCalm' : 'paceSlower');
+        playGentleChime(493.88, 0.3);
+      });
+
+      // Sound Effects Toggle
+      document.getElementById('sfxToggleBtn').addEventListener('click', () => {
+        state.sfxEnabled = !state.sfxEnabled;
+        document.getElementById('sfxOnIcon').classList.toggle('hidden', !state.sfxEnabled);
+        document.getElementById('sfxOffIcon').classList.toggle('hidden', state.sfxEnabled);
+        if (state.sfxEnabled) playGentleChime(587.33, 0.4);
+      });
+
+      // Interactive Mantra Bar ("Look, try, wait, grow.")
+      document.getElementById('mantraListenBtn').addEventListener('click', () => {
+        playGentleChime(523.25, 0.4);
+        const mantraEl = document.getElementById('mantraPhraseText');
+        speakLines([{ text: t('mantraSpoken'), el: mantraEl }]);
+      });
+
+      document.querySelectorAll('.mantra-chip').forEach((chip, idx) => {
+        chip.addEventListener('click', () => {
+          const word = (state.lang === 'bm') ? (chip.dataset.stepWordBm || chip.dataset.stepWord) : chip.dataset.stepWord;
+          const notes = [440, 493.88, 523.25, 587.33];
+          playGentleChime(notes[idx] || 523.25, 0.4);
+          speakLines([{ text: word, el: chip }]);
+        });
+      });
+
+      // Comfort Settings Drawer Toggle
+      document.getElementById('sensoryDrawerBtn').addEventListener('click', (e) => {
+        const panel = document.getElementById('sensoryPanel');
+        const isHidden = panel.classList.toggle('hidden');
+        e.currentTarget.setAttribute('aria-expanded', String(!isHidden));
+        playGentleChime(493.88, 0.3);
+      });
+
+      // Participation Mode Buttons
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playGentleChime(523.25, 0.35);
+          updateParticipationMode(btn.dataset.mode);
+        });
+      });
+
+      // Text Size Toggle
+      document.getElementById('textSizeBtn').addEventListener('click', () => {
+        state.largeText = !state.largeText;
+        document.getElementById('textSizeLabel').textContent = t(state.largeText ? 'large' : 'standard');
+        applyTypographyPreferences();
+        playGentleChime(493.88, 0.3);
+      });
+
+      // Extra Clear Font Toggle
+      document.getElementById('fontSpacingBtn').addEventListener('click', () => {
+        state.extraClearFont = !state.extraClearFont;
+        document.body.classList.toggle('readable-font', state.extraClearFont);
+        document.getElementById('fontSpacingLabel').textContent = t(state.extraClearFont ? 'on' : 'off');
+        playGentleChime(493.88, 0.3);
+      });
+
+      // Calm Mode (Reduce Motion) Toggle
+      document.getElementById('calmModeBtn').addEventListener('click', () => {
+        state.calmMode = !state.calmMode;
+        document.body.classList.toggle('calm-mode', state.calmMode);
+        document.getElementById('calmModeLabel').textContent = t(state.calmMode ? 'on' : 'off');
+        playGentleChime(493.88, 0.3);
+      });
+
+      // Calm Break Modal Controls
+      document.getElementById('calmBreakBtn').addEventListener('click', openCalmBreakModal);
+      document.getElementById('resumeStoryBtn').addEventListener('click', closeCalmBreakModal);
+      document.getElementById('softChimeBreakBtn').addEventListener('click', () => {
+        playGentleChimeSequence();
+      });
+
+      // Preload voices for Web Speech API
+      if (synth && synth.onvoiceschanged !== undefined) {
+        synth.onvoiceschanged = () => synth.getVoices();
+      }
+
+      // Render Initial Front Cover + apply default language
+      renderPage(0);
+      applyLanguage();
+    });
+  </script>
+</body>
+</html>
