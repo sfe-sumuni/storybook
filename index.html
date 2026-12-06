@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>One Plant, One Step at a Time — Interactive Sensory-Friendly Storybook</title>
-  <script src="tailwindcdn.js"></script>
+  <script src="tailwindcdn.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
   <style>
     :root {
       --bg-cream: #FAF8F3;
@@ -189,6 +189,13 @@
           <span class="hidden sm:inline" data-i18n="comfortSettings">Comfort Settings</span>
           <span class="sm:hidden" data-i18n="comfortSettingsShort">Settings</span>
         </button>
+
+        <button id="aboutBtn" type="button" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#FFFDF9] hover:bg-[#F2EFE8] border border-[#E5DFD3] text-[#2D3436] font-bold text-xs sm:text-sm whitespace-nowrap transition shrink-0" aria-haspopup="dialog">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#6B8E78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span data-i18n="aboutLabel">About</span>
+        </button>
     </div>
 
     <!-- Collapsible Sensory Preferences & Participation Drawer -->
@@ -363,6 +370,31 @@
           </button>
         </div>
 
+        <!-- Back Cover Short Description (Only visible on Back Cover) -->
+        <div id="backCoverDesc" class="hidden pt-3 mt-1 border-t border-[#E5DFD3] space-y-2 text-left">
+          <p class="text-base sm:text-lg font-extrabold text-[#2D3436]" data-i18n="descTitle">Grow pak choi, one calm step at a time.</p>
+          <p class="text-sm sm:text-base text-[#5A6266]" data-i18n="descBody">One Plant, One Step at a Time is a gentle picture story about growing pak choi with passive Kratky. It is made for autistic children aged 7 to 9 and the adults who read with them.</p>
+          <p class="text-sm sm:text-base font-bold text-[#4E6B59]" data-i18n="descHowTitle">How it helps your child:</p>
+          <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base text-[#2D3436]">
+            <li data-i18n="descBullet1">Your child sees the whole journey first: seed, seedling, leaves, harvest.</li>
+            <li data-i18n="descBullet2">One step at a time, at your child's pace. No rush. No timers. No scores.</li>
+            <li data-i18n="descBullet3">Calm watercolour pictures, short words, and a voice that reads each page aloud in English or Bahasa Malaysia.</li>
+            <li data-i18n="descBullet4">Quiet and calm: no pump, no electricity, no grow light. Settings you can adjust.</li>
+            <li data-i18n="descBullet5">Three ways to join: helper, quiet watcher, or a calm break.</li>
+          </ul>
+          <p class="text-sm sm:text-base font-bold text-[#4E6B59]" data-i18n="suitTitle">Suitable for:</p>
+          <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base text-[#2D3436]">
+            <li data-i18n="suitAge">Age: 7 to 9 years.</li>
+            <li data-i18n="suitSupport">Support level: any - needs more support or needs less support.</li>
+            <li data-i18n="suitComm">Communication: verbal, non-verbal, or sign-only. No speech needed; a sign-only child needs an adult who signs alongside.</li>
+            <li data-i18n="suitSocial">Social: one child with one adult. No group work. Quiet watching counts as joining.</li>
+            <li data-i18n="suitReading">Reading: no reading needed. Short words on the page, plus a voice that reads aloud.</li>
+            <li data-i18n="suitSensory">Sensory: calm, low-arousal pictures; no pump sound, no electricity, no grow light; adjustable text and a calm mode.</li>
+          </ul>
+          <p class="text-sm sm:text-base font-bold text-[#4E6B59]" data-i18n="descHydro">Hydroponics: passive Kratky (Level 1) only.</p>
+          <p class="text-xs sm:text-sm text-[#5A6266]" data-i18n="descNote">Please note: this story previews the routine. It does not replace the kit, the teacher and parent guide, or the growing steps. An adult stays beside your child. Nutrients, cutting, and heavy boxes are adult jobs.</p>
+        </div>
+
       </div>
     </article>
 
@@ -394,6 +426,27 @@
     <img src="sfe_logo.png" alt="Social Farming Ent. logo" class="h-12 sm:h-14 w-auto" />
     <span class="text-sm sm:text-base text-[#5A6266] font-medium" data-i18n="publisherTagline">Social Farming Ent. — Established in 2024</span>
   </footer>
+
+  <!-- About / Suitability Overlay Modal -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-[#2D3436]/45 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="bg-[#FAF8F3] border-2 border-[#D8D0C1] rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="aboutModalTitle" class="text-xl sm:text-2xl font-extrabold text-[#2D3436]" data-i18n="aboutTitle">About this storybook</h2>
+        <button id="aboutCloseBtn" type="button" class="px-4 py-2 rounded-xl bg-[#6B8E78] hover:bg-[#597965] text-white font-bold text-sm transition shrink-0" data-i18n="aboutClose">Close</button>
+      </div>
+      <div class="space-y-2 text-left">
+        <p class="text-base sm:text-lg font-extrabold text-[#2D3436]" data-i18n="suitTitle">Suitable for:</p>
+        <ul class="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-[#2D3436]">
+          <li data-i18n="suitAge">Age: 7 to 9 years.</li>
+          <li data-i18n="suitSupport">Support level: any - needs more support or needs less support.</li>
+          <li data-i18n="suitComm">Communication: verbal, non-verbal, or sign-only. No speech needed; a sign-only child needs an adult who signs alongside.</li>
+          <li data-i18n="suitSocial">Social: one child with one adult. No group work. Quiet watching counts as joining.</li>
+          <li data-i18n="suitReading">Reading: no reading needed. Short words on the page, plus a voice that reads aloud.</li>
+          <li data-i18n="suitSensory">Sensory: calm, low-arousal pictures; no pump sound, no electricity, no grow light; adjustable text and a calm mode.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 
   <!-- Sensory Calm Break Overlay Modal -->
   <div id="calmBreakModal" class="hidden fixed inset-0 z-50 bg-[#2D3436]/45 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="calmModalTitle">
@@ -499,6 +552,26 @@
         modeHelperTag: '\ud83c\udf31 Hands-On Helper',
         modeWatcherTag: '\ud83d\udc40 Quiet Watcher',
         modeBreakTag: '\u2601\ufe0f Resting & Watching',
+        aboutLabel: 'About',
+        aboutTitle: 'About this storybook',
+        aboutClose: 'Close',
+        descTitle: 'Grow pak choi, one calm step at a time.',
+        descBody: 'One Plant, One Step at a Time is a gentle picture story about growing pak choi with passive Kratky. It is made for autistic children aged 7 to 9 and the adults who read with them.',
+        descHowTitle: 'How it helps your child:',
+        descBullet1: 'Your child sees the whole journey first: seed, seedling, leaves, harvest.',
+        descBullet2: 'One step at a time, at your child\'s pace. No rush. No timers. No scores.',
+        descBullet3: 'Calm watercolour pictures, short words, and a voice that reads each page aloud in English or Bahasa Malaysia.',
+        descBullet4: 'Quiet and calm: no pump, no electricity, no grow light. Settings you can adjust.',
+        descBullet5: 'Three ways to join: helper, quiet watcher, or a calm break.',
+        suitTitle: 'Suitable for:',
+        suitAge: 'Age: 7 to 9 years.',
+        suitSupport: 'Support level: any - needs more support or needs less support.',
+        suitComm: 'Communication: verbal, non-verbal, or sign-only. No speech needed; a sign-only child needs an adult who signs alongside.',
+        suitSocial: 'Social: one child with one adult. No group work. Quiet watching counts as joining.',
+        suitReading: 'Reading: no reading needed. Short words on the page, plus a voice that reads aloud.',
+        suitSensory: 'Sensory: calm, low-arousal pictures; no pump sound, no electricity, no grow light; adjustable text and a calm mode.',
+        descHydro: 'Hydroponics: passive Kratky (Level 1) only.',
+        descNote: 'Please note: this story previews the routine. It does not replace the kit, the teacher and parent guide, or the growing steps. An adult stays beside your child. Nutrients, cutting, and heavy boxes are adult jobs.',
         publisherTagline: 'Social Farming Ent. — Established in 2024'
       },
       bm: {
@@ -558,6 +631,26 @@
         modeHelperTag: '\ud83c\udf31 Pembantu Aktif',
         modeWatcherTag: '\ud83d\udc40 Pemerhati Senyap',
         modeBreakTag: '\u2601\ufe0f Berehat & Memperhatikan',
+        aboutLabel: 'Tentang',
+        aboutTitle: 'Tentang cerita ini',
+        aboutClose: 'Tutup',
+        descTitle: 'Tanam pak choi, satu langkah tenang pada satu masa.',
+        descBody: 'One Plant, One Step at a Time ialah cerita bergambar lembut tentang menanam pak choi dengan Kratky pasif. Ia dibuat untuk kanak-kanak autistik berumur 7 hingga 9 tahun dan orang dewasa yang membaca bersama mereka.',
+        descHowTitle: 'Cara ia membantu anak anda:',
+        descBullet1: 'Anak anda melihat keseluruhan perjalanan dahulu: benih, anak benih, daun, tuaian.',
+        descBullet2: 'Satu langkah pada satu masa, ikut rentak anak anda. Tiada tergesa-gesa. Tiada pemasa. Tiada markah.',
+        descBullet3: 'Gambar cat air yang tenang, perkataan pendek, dan suara yang membaca setiap halaman kuat dalam Bahasa Inggeris atau Bahasa Malaysia.',
+        descBullet4: 'Tenang dan sunyi: tiada pam, tiada elektrik, tiada lampu tanaman. Tetapan boleh diubah.',
+        descBullet5: 'Tiga cara untuk menyertai: pembantu, pemerhati senyap, atau rehat tenang.',
+        suitTitle: 'Sesuai untuk:',
+        suitAge: 'Umur: 7 hingga 9 tahun.',
+        suitSupport: 'Tahap sokongan: mana-mana - perlu banyak sokongan atau perlu sedikit sokongan.',
+        suitComm: 'Komunikasi: bertutur, tidak bertutur, atau hanya isyarat. Tiada pertuturan diperlukan; kanak-kanak yang hanya menggunakan isyarat memerlukan orang dewasa yang menggunakan isyarat bersama mereka.',
+        suitSocial: 'Sosial: seorang kanak-kanak dengan seorang orang dewasa. Tiada kerja berkumpulan. Melihat dengan tenang dikira sebagai menyertai.',
+        suitReading: 'Membaca: tiada pembacaan diperlukan. Perkataan pendek pada halaman, ditambah suara yang membaca kuat.',
+        suitSensory: 'Sensori: gambar tenang dan rendah rangsangan; tiada bunyi pam, tiada elektrik, tiada lampu tanaman; teks boleh diubah dan mod tenang.',
+        descHydro: 'Hidroponik: Kratky pasif (Tahap 1) sahaja.',
+        descNote: 'Nota: cerita ini menunjukkan rutin terlebih dahulu. Ia tidak menggantikan kit, panduan guru dan ibu bapa, atau langkah penanaman. Seorang dewasa berada di samping anak anda. Nutrien, memotong, dan kotak berat adalah kerja orang dewasa.',
         publisherTagline: 'Social Farming Ent. — Ditubuhkan pada 2024'
       }
     };
@@ -985,6 +1078,7 @@
       const mantraBar = document.getElementById('mantraBar');
       const coverCta = document.getElementById('coverCtaContainer');
       const backCoverCta = document.getElementById('backCoverCtaContainer');
+      const backCoverDesc = document.getElementById('backCoverDesc');
 
       if (page.id === 'front-cover') {
         coverHeader.classList.remove('hidden');
@@ -993,6 +1087,7 @@
         mantraBar.classList.add('hidden');
         coverCta.classList.remove('hidden');
         backCoverCta.classList.add('hidden');
+        backCoverDesc.classList.add('hidden');
       } else {
         coverHeader.classList.add('hidden');
         sceneHeader.classList.remove('hidden');
@@ -1011,9 +1106,11 @@
         if (page.id === 'back-cover') {
           mantraBar.classList.add('hidden');
           backCoverCta.classList.remove('hidden');
+          backCoverDesc.classList.remove('hidden');
         } else {
           mantraBar.classList.remove('hidden');
           backCoverCta.classList.add('hidden');
+          backCoverDesc.classList.add('hidden');
         }
       }
 
@@ -1126,6 +1223,20 @@
     }
 
     /**
+     * About Modal (who this storybook suits)
+     */
+    function openAboutModal() {
+      stopSpeech();
+      playGentleChime(587.33, 0.45);
+      document.getElementById('aboutModal').classList.remove('hidden');
+    }
+
+    function closeAboutModal() {
+      document.getElementById('aboutModal').classList.add('hidden');
+      playGentleChime(523.25, 0.45);
+    }
+
+    /**
      * Event Listeners Setup
      */
     document.addEventListener('DOMContentLoaded', () => {
@@ -1169,6 +1280,11 @@
         const modalOpen = !document.getElementById('calmBreakModal').classList.contains('hidden');
         if (modalOpen) {
           if (e.key === 'Escape') closeCalmBreakModal();
+          return;
+        }
+        const aboutOpen = !document.getElementById('aboutModal').classList.contains('hidden');
+        if (aboutOpen) {
+          if (e.key === 'Escape') closeAboutModal();
           return;
         }
         if (e.key === 'ArrowRight' && state.currentIndex < STORY_PAGES.length - 1) {
@@ -1266,6 +1382,11 @@
       // Calm Break Modal Controls
       document.getElementById('calmBreakBtn').addEventListener('click', openCalmBreakModal);
       document.getElementById('resumeStoryBtn').addEventListener('click', closeCalmBreakModal);
+      document.getElementById('aboutBtn').addEventListener('click', openAboutModal);
+      document.getElementById('aboutCloseBtn').addEventListener('click', closeAboutModal);
+      document.getElementById('aboutModal').addEventListener('click', (e) => {
+        if (e.target.id === 'aboutModal') closeAboutModal();
+      });
       document.getElementById('softChimeBreakBtn').addEventListener('click', () => {
         playGentleChimeSequence();
       });
