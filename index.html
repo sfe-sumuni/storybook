@@ -370,30 +370,6 @@
           </button>
         </div>
 
-        <!-- Back Cover Short Description (Only visible on Back Cover) -->
-        <div id="backCoverDesc" class="hidden pt-3 mt-1 border-t border-[#E5DFD3] space-y-2 text-left">
-          <p class="text-base sm:text-lg font-extrabold text-[#2D3436]" data-i18n="descTitle">Grow pak choi, one calm step at a time.</p>
-          <p class="text-sm sm:text-base text-[#5A6266]" data-i18n="descBody">One Plant, One Step at a Time is a gentle picture story about growing pak choi with passive Kratky. It is made for autistic children aged 7 to 9 and the adults who read with them.</p>
-          <p class="text-sm sm:text-base font-bold text-[#4E6B59]" data-i18n="descHowTitle">How it helps your child:</p>
-          <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base text-[#2D3436]">
-            <li data-i18n="descBullet1">Your child sees the whole journey first: seed, seedling, leaves, harvest.</li>
-            <li data-i18n="descBullet2">One step at a time, at your child's pace. No rush. No timers. No scores.</li>
-            <li data-i18n="descBullet3">Calm watercolour pictures, short words, and a voice that reads each page aloud in English or Bahasa Malaysia.</li>
-            <li data-i18n="descBullet4">Quiet and calm: no pump, no electricity, no grow light. Settings you can adjust.</li>
-            <li data-i18n="descBullet5">Three ways to join: helper, quiet watcher, or a calm break.</li>
-          </ul>
-          <p class="text-sm sm:text-base font-bold text-[#4E6B59]" data-i18n="suitTitle">Suitable for:</p>
-          <ul class="list-disc pl-5 space-y-1 text-sm sm:text-base text-[#2D3436]">
-            <li data-i18n="suitAge">Age: 7 to 9 years.</li>
-            <li data-i18n="suitSupport">Support level: any - needs more support or needs less support.</li>
-            <li data-i18n="suitComm">Communication: verbal, non-verbal, or sign-only. No speech needed; a sign-only child needs an adult who signs alongside.</li>
-            <li data-i18n="suitSocial">Social: one child with one adult. No group work. Quiet watching counts as joining.</li>
-            <li data-i18n="suitReading">Reading: no reading needed. Short words on the page, plus a voice that reads aloud.</li>
-            <li data-i18n="suitSensory">Sensory: calm, low-arousal pictures; no pump sound, no electricity, no grow light; adjustable text and a calm mode.</li>
-          </ul>
-          <p class="text-sm sm:text-base font-bold text-[#4E6B59]" data-i18n="descHydro">Hydroponics: passive Kratky (Level 1) only.</p>
-          <p class="text-xs sm:text-sm text-[#5A6266]" data-i18n="descNote">Please note: this story previews the routine. It does not replace the kit, the teacher and parent guide, or the growing steps. An adult stays beside your child. Nutrients, cutting, and heavy boxes are adult jobs.</p>
-        </div>
 
       </div>
     </article>
@@ -1078,7 +1054,6 @@
       const mantraBar = document.getElementById('mantraBar');
       const coverCta = document.getElementById('coverCtaContainer');
       const backCoverCta = document.getElementById('backCoverCtaContainer');
-      const backCoverDesc = document.getElementById('backCoverDesc');
 
       if (page.id === 'front-cover') {
         coverHeader.classList.remove('hidden');
@@ -1087,7 +1062,6 @@
         mantraBar.classList.add('hidden');
         coverCta.classList.remove('hidden');
         backCoverCta.classList.add('hidden');
-        backCoverDesc.classList.add('hidden');
       } else {
         coverHeader.classList.add('hidden');
         sceneHeader.classList.remove('hidden');
@@ -1106,11 +1080,9 @@
         if (page.id === 'back-cover') {
           mantraBar.classList.add('hidden');
           backCoverCta.classList.remove('hidden');
-          backCoverDesc.classList.remove('hidden');
         } else {
           mantraBar.classList.remove('hidden');
           backCoverCta.classList.add('hidden');
-          backCoverDesc.classList.add('hidden');
         }
       }
 
